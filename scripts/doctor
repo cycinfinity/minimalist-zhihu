@@ -1,0 +1,80 @@
+#!/bin/sh
+# 只读；不执行项目代码，不加载 .env，不联网，不修复工作树。
+set -u
+export GIT_OPTIONAL_LOCKS=0
+issues=0
+warn() { printf '注意：%s\n' "$*"; issues=1; }
+usage() { printf '用法：%s [项目目录]\n' "$0"; }
+
+if [ "$#" -gt 1 ]; then usage >&2; exit 2; fi
+case "${1-}" in -h|--help) usage; exit 0 ;; esac
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P) || exit 2
+root=$(CDPATH= cd -- "${1:-$script_dir/..}" && pwd -P) || exit 2
+printf '项目目录：%s\n' "$root"
+printf '系统：%s\n' "$(uname -s)"
+if [ -f "$root/AGENTS.md" ]; then
+    printf '规则入口：AGENTS.md\n'
+    if grep -Fq '[待填写' "$root/AGENTS.md"; then
+        warn 'AGENTS.md 仍有待填写项目，请先补齐。'
+    fi
+else
+    warn '缺少 AGENTS.md。'
+fi
+if [ -f "$root/HANDOFF.md" ] && [ -f "$root/session-summaries/CURRENT.md" ]; then
+    warn '存在 HANDOFF.md 和 session-summaries/CURRENT.md，请在规则中明确唯一入口并合并多余状态。'
+elif [ -f "$root/HANDOFF.md" ]; then
+    printf '交接入口：HANDOFF.md\n'
+elif [ -f "$root/session-summaries/CURRENT.md" ]; then
+    printf '交接入口：session-summaries/CURRENT.md\n'
+else
+    warn '未发现常用交接入口；如沿用其他文件，请核对 AGENTS.md 的指定路径。'
+fi
+if [ ! -x "$root/scripts/doctor" ]; then
+    warn 'scripts/doctor 不存在或没有执行权限。'
+fi
+if [ -f "$root/memory/INDEX.md" ] && [ -f "$root/memory/RECORDS.md" ]; then
+    printf '记忆入口：memory/INDEX.md\n'
+else
+    warn '缺少 memory/INDEX.md 或 memory/RECORDS.md（工作区记忆标准）。'
+fi
+
+printf '\n本机命令（仅查路径；未找到不等于项目需要安装）：\n'
+for tool in git python3 node go codex opencode dsh; do
+    location=$(command -v "$tool" 2>/dev/null) || location='未在 PATH 中找到'
+    printf '  %s: %s\n' "$tool" "$location"
+done
+
+printf '\nGit：\n'
+if ! command -v git >/dev/null 2>&1; then
+    warn '未找到 git，未检查版本状态。'
+elif git_root=$(git -C "$root" rev-parse --show-toplevel 2>/dev/null); then
+    printf '仓库根：%s\n' "$git_root"
+    if [ "$git_root" != "$root" ]; then warn '指定目录不是仓库根目录。'; fi
+    branch=$(git -C "$root" symbolic-ref --quiet --short HEAD 2>/dev/null) || branch='detached HEAD'
+    head=$(git -C "$root" rev-parse --verify HEAD 2>/dev/null) || head='尚无提交'
+    printf '分支：%s\nHEAD：%s\n' "$branch" "$head"
+    if status=$(git -C "$root" -c core.fsmonitor=false -c core.quotePath=false status --short --untracked-files=normal); then
+        if [ -n "$status" ]; then
+            printf '已有改动（接手前辨认归属，不自动提交或清理）：\n%s\n' "$status"
+        else
+            printf '工作区干净。\n'
+        fi
+    else
+        warn '无法读取 Git 状态。'
+    fi
+    if worktrees=$(git -C "$root" -c core.quotePath=false worktree list --porcelain); then
+        printf '工作树登记：\n%s\n' "$worktrees"
+        if printf '%s\n' "$worktrees" | grep -q '^prunable'; then
+            warn '工作树登记含失效路径；仅报告，不 prune、删除或修复。'
+        fi
+    else
+        warn '无法读取工作树登记。'
+    fi
+elif [ -e "$root/.git" ]; then
+    warn '.git 存在但仓库不可读取，可能是移动后的工作树路径或访问问题。'
+else
+    printf '此目录不在 Git 仓库内；未初始化 Git。\n'
+fi
+
+printf '\n检查结束：仅报告，不执行测试、安装、服务启停、提交、推送或部署。\n'
+exit "$issues"

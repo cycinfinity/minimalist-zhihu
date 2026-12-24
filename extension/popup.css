@@ -1,0 +1,2 @@
+body { width: 286px; padding: 16px; margin: 0; font: 14px/1.6 system-ui, sans-serif; color: #20394c; background: #fafcfd; }
+h1 { font-size: 19px; margin: 0 0 8px; } p { margin: 8px 0 14px; } label { display: flex; align-items: center; gap: 8px; font-weight: 600; } input { accent-color: #165f83; width: 18px; height: 18px; } .hint { font-size: 12px; color: #657784; }

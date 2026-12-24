@@ -1,0 +1,112 @@
+/* Every site override is reversible by removing the root switch. */
+html[data-zhihu-intent="on"] { --zi-side: 0px; --zi-top: 64px; color-scheme: light; }
+html[data-zhihu-intent="on"][data-zi-sidebar] { --zi-side: 240px; }
+html[data-zhihu-intent="on"] body { background: #fff !important; color: #171717; padding-top: var(--zi-top) !important; padding-bottom: 0 !important; }
+html[data-zhihu-intent="on"] :is([data-zi-hide], .AppHeader-Tabs, .TopstoryTabs, .TopstoryPageHeader-tabs, .SearchBar-hotSearch, .SearchBar-hotList, .SearchHotList, .SearchPage-hotSearch, .TopstoryItem--advertCard, .TopstoryItem:has(.AdvertCard), .TopstoryItem:has([data-za-detail-view-path-module="AdItem"]), .Recommendations-Main, .Post-Related, .Post-RelatedContent) { display: none !important; }
+html[data-zhihu-intent="on"][data-zi-page="home"] :is([data-zi-home-content], .SearchBar-menu) { display: none !important; }
+/* Keep native React controls in their original tree, including portal behavior. */
+html[data-zhihu-intent="on"] [data-zi-native-header] { position: fixed !important; inset: 0 0 auto !important; height: 64px !important; background: transparent !important; box-shadow: none !important; border: 0 !important; z-index: 210 !important; pointer-events: none !important; }
+html[data-zhihu-intent="on"] [data-zi-native-header],
+html[data-zhihu-intent="on"] [data-zi-native-header] * { visibility: hidden !important; }
+html[data-zhihu-intent="on"] [data-zi-account],
+html[data-zhihu-intent="on"] [data-zi-account] * { visibility: visible !important; pointer-events: auto !important; }
+html[data-zhihu-intent="on"] [data-zi-account] { position: fixed !important; top: 16px !important; right: 28px !important; margin: 0 !important; }
+html[data-zhihu-intent="on"] [data-zi-extra] { position: fixed !important; right: 28px !important; top: 66px !important; width: 180px !important; min-height: 42px !important; padding: 10px 16px !important; margin: 0 !important; border-radius: 8px !important; border: 1px solid #eee !important; background: white !important; box-shadow: 0 6px 20px #0000000a !important; }
+html[data-zhihu-intent="on"] [data-zi-extra="1"] { top: 112px !important; }
+html[data-zhihu-intent="on"] [data-zi-extra="2"] { top: 158px !important; }
+html[data-zhihu-intent="on"] [data-zi-extra="3"] { top: 204px !important; }
+html[data-zhihu-intent="on"] [data-zi-extra="4"] { top: 250px !important; }
+html[data-zhihu-intent="on"][data-zi-more] [data-zi-extra],
+html[data-zhihu-intent="on"][data-zi-more] [data-zi-extra] * { visibility: visible !important; pointer-events: auto !important; }
+html[data-zhihu-intent="on"] :is(.AppHeader-notifications, .AppHeader-messages, [data-zi-account]) :is(.Badge, .Badge-dot, .Badge--dot, .Notification-redDot, .Messages-count, .Popover-redDot) { display: none !important; }
+html[data-zhihu-intent="on"][data-zi-header-fallback] { --zi-top: 128px; }
+html[data-zhihu-intent="on"][data-zi-header-fallback] :is(.AppHeader, .ColumnPageHeader):not([data-zi-native-header]) { top: 0 !important; position: relative !important; z-index: 201; }
+/* Apply single-column geometry only to supported browsing routes. */
+html[data-zhihu-intent="on"]:not([data-zi-page="native"]):not([data-zi-page="home"]) :is(main, .Topstory-container, .Search-container, .Collections-container, .CollectionDetailPage, .CollectionsDetailPage, .Profile-main, .Question-main, .Post-Main) { box-sizing: border-box; max-width: 880px !important; width: calc(100% - var(--zi-side) - 64px) !important; margin: 24px max(32px, calc((100% - var(--zi-side) - 880px)/2)) 80px calc(var(--zi-side) + max(32px, (100% - var(--zi-side) - 880px)/2)) !important; padding: 0 !important; background: white !important; }
+/* Nested containers fill their parent rather than applying the outer margin twice. */
+html[data-zhihu-intent="on"]:not([data-zi-page="native"]) main :is(.Topstory-container, .Question-main, .Search-container, .Collections-container, .CollectionDetailPage, .CollectionsDetailPage, .Profile-main, .Post-Main) { width: 100% !important; max-width: 100% !important; margin: 0 !important; }
+html[data-zhihu-intent="on"]:not([data-zi-page="native"]) :is(.Topstory-mainColumn, .SearchMain, .Question-mainColumn, .Collections-mainColumn, .CollectionDetailPage-mainColumn, .CollectionsDetailPage-mainColumn) { float: none !important; flex: 1 1 auto !important; width: 100% !important; margin: 0 !important; min-width: 0 !important; }
+html[data-zhihu-intent="on"]:not([data-zi-page="native"]) :is(div.css-18888ld, .Topstory-rightContainer, .SearchSideBar, .Search-sideColumn, .Question-sideColumn, .Collections-sideColumn, .CollectionDetailPage-sideColumn, .CollectionsDetailPage-sideColumn, .GlobalSideBar) { display: none !important; }
+html[data-zhihu-intent="on"]:not([data-zi-page="native"]) :is(.Card, .TopstoryItem, .SearchResult-Card, .QuestionHeader, .CollectionDetailPage-header) { background: white !important; border-radius: 0 !important; box-shadow: none !important; border-color: #eeeeee !important; }
+html[data-zhihu-intent="on"]:not([data-zi-page="native"]) :is(.TopstoryItem, .SearchResult-Card) { padding: 26px 0 !important; border-bottom: 1px solid #eee !important; }
+html[data-zhihu-intent="on"][data-zi-page="reading"] :is(main, .Question-main, .Post-Main) { max-width: 800px !important; margin-left: calc(var(--zi-side) + max(32px, (100% - var(--zi-side) - 800px)/2)) !important; }
+html[data-zhihu-intent="on"][data-zi-page="reading"] main :is(.Question-main, .Post-Main) { margin: 0 !important; }
+html[data-zhihu-intent="on"][data-zi-page="reading"] :is(.Post-RichTextContainer, .Post-Header, .Post-RichText, .Post-content) { width: 100% !important; max-width: 800px !important; margin-left: auto !important; margin-right: auto !important; }
+html[data-zhihu-intent="on"] .RichContent-inner { line-height: 1.85; }
+/* Extension-owned chrome. Native dialog z-index remains above this shell. */
+#zhihu-intent-ui { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; color: #171717; }
+#zhihu-intent-ui * { box-sizing: border-box; }
+#zhihu-intent-ui :is(a, button, input) { font: inherit; }
+#zhihu-intent-ui a { color: inherit; text-decoration: none; }
+#zhihu-intent-ui button { appearance: none; cursor: pointer; color: inherit; border: 0; background: transparent; }
+#zhihu-intent-ui svg { width: 22px; height: 22px; flex: 0 0 22px; }
+#zhihu-intent-ui :focus-visible { outline: 2px solid #2176c1; outline-offset: 4px; }
+#zhihu-intent-ui .zi-header { position: fixed; top: 0; left: 0; right: 0; height: 64px; display: flex; align-items: center; gap: 20px; padding: 0 24px; background: white; z-index: 200; }
+#zi-menu { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 40px; }
+#zi-menu:hover, #zi-menu[aria-expanded="true"], #zi-more:hover { background: #f1f1f1; }
+#zhihu-intent-ui .zi-logo { font-size: 26px; letter-spacing: -2px; font-weight: 600; color: #1772d0; }
+#zi-more { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 24px; margin-left: auto; margin-right: 64px; font-size: 13px; }
+#zhihu-intent-ui .zi-search { display: flex; align-items: center; border: 1px solid #d0d0d0; border-radius: 30px; height: 52px; width: min(640px, calc(100vw - 64px)); background: #fff; }
+#zhihu-intent-ui .zi-search:focus-within { border-color: #777; }
+#zhihu-intent-ui .zi-search input[type="search"] { border: 0; outline: none; border-radius: inherit; background: transparent; color: #171717; width: 100%; min-width: 0; padding: 12px 20px; font-size: 17px; }
+#zhihu-intent-ui .zi-search button { border-radius: 50%; display: grid; place-items: center; width: 42px; height: 42px; margin-right: 5px; flex: 0 0 42px; }
+#zhihu-intent-ui .zi-search button:hover { background: #f3f3f3; }
+#zhihu-intent-ui .zi-compact-search { height: 40px; max-width: 540px; width: 45vw; margin: 0 auto; }
+#zhihu-intent-ui .zi-compact-search input[type="search"] { font-size: 14px; }
+#zhihu-intent-ui .zi-compact-search button { width: 32px; height: 32px; flex-basis: 32px; }
+#zhihu-intent-ui .zi-home { position: fixed; inset: 0 0 0 var(--zi-side); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 38px; padding: 0 24px; background: white; }
+html[data-zi-page="home"] #zhihu-intent-ui .zi-home { display: flex; }
+html[data-zi-page="home"] #zhihu-intent-ui :is(.zi-compact-search, .zi-header .zi-logo) { display: none; }
+#zhihu-intent-ui .zi-home-logo { color: #1772d0; font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif; font-size: 76px; font-weight: 600; letter-spacing: -4px; line-height: 1.2; padding-right: 4px; }
+#zi-sidebar { position: fixed; z-index: 200; top: 76px; bottom: 0; left: 0; width: 240px; padding: 12px; background: white; visibility: hidden; transform: translateX(-100%); }
+html[data-zi-sidebar] #zi-sidebar { visibility: visible; transform: none; }
+#zi-sidebar :is(a, button) { display: flex; align-items: center; gap: 20px; width: 100%; padding: 13px 16px; border-radius: 28px; margin-bottom: 5px; text-align: left; }
+#zi-sidebar :is(a, button):hover, #zi-sidebar [aria-current="page"] { background: #f2f2f2; }
+#zi-sidebar [aria-current="page"] { font-weight: 600; }
+#zhihu-intent-ui .zi-backdrop { display: none; }
+#zhihu-intent-ui .zi-status { position: fixed; z-index: 220; right: 24px; bottom: 24px; max-width: min(420px, calc(100vw - 48px)); background: #fff; box-shadow: 0 2px 18px #0001; border: 1px solid #eee; border-radius: 8px; padding: 12px 16px; }
+#zhihu-intent-ui .zi-status:empty { display: none; }
+#zhihu-intent-ui .zi-more-note { display: none; position: fixed; right: 28px; top: 66px; max-width: 250px; background: white; border: 1px solid #eee; border-radius: 8px; padding: 14px; z-index: 211; font-size: 13px; color: #666; }
+html[data-zi-more][data-zi-no-extras] #zhihu-intent-ui .zi-more-note { display: block; }
+@media (max-width:760px) {
+  html[data-zhihu-intent="on"][data-zi-sidebar] { --zi-side: 0px; }
+  #zhihu-intent-ui .zi-header { padding: 0 12px; gap: 12px; }
+  #zhihu-intent-ui .zi-logo { display: none; }
+  #zi-more { font-size: 0; padding: 8px; margin-right: 44px; }
+  #zi-more svg { width: 20px; }
+  #zhihu-intent-ui .zi-compact-search { width: auto; min-width: 0; flex: 1; }
+  #zhihu-intent-ui .zi-search input[type="search"] { padding-left: 14px; }
+  #zhihu-intent-ui .zi-home-logo { font-size: 62px; }
+  html[data-zi-sidebar] #zhihu-intent-ui .zi-backdrop { display: block; position: fixed; z-index: 199; inset: 64px 0 0; background: #0004; }
+  html[data-zhihu-intent="on"] [data-zi-account] { right: 16px !important; }
+  html[data-zhihu-intent="on"]:not([data-zi-page="native"]):not([data-zi-page="home"]) :is(main, .Topstory-container, .Search-container, .Collections-container, .CollectionDetailPage, .CollectionsDetailPage, .Profile-main, .Question-main, .Post-Main) { width: calc(100% - 32px) !important; margin: 16px 16px 64px !important; }
+  html[data-zhihu-intent="on"]:not([data-zi-page="native"]) main :is(.Topstory-container, .Question-main, .Search-container, .Collections-container, .CollectionDetailPage, .CollectionsDetailPage, .Profile-main, .Post-Main) { width: 100% !important; margin: 0 !important; }
+}
+
+#zi-login { position: fixed; top: 21px; right: 28px; font-size: 14px; color: #555 !important; }
+html[data-zi-has-native-header] #zi-login { display: none; }
+@media (max-width:760px) {
+  html[data-zhihu-intent="on"][data-zi-page="reading"] :is(main, .Question-main, .Post-Main) { margin: 16px !important; }
+  html[data-zhihu-intent="on"][data-zi-page="reading"] main :is(.Question-main, .Post-Main) { margin: 0 !important; }
+  #zi-login { right: 16px; }
+}
+
+/* A user's collection list lives inside the native profile page shell. */
+html[data-zhihu-intent="on"][data-zi-page="collections"] :is(.ProfileHeader, .Profile-sideColumn, .ProfileMain-tabs) { display: none !important; }
+html[data-zhihu-intent="on"][data-zi-page="collections"] .Profile-mainColumn { width: 100% !important; min-width: 0 !important; margin: 0 !important; float: none !important; }
+html[data-zhihu-intent="on"]:not([data-zi-page="native"]) :is(.App-main, .Topstory-container, .Question-main, .Search-container, .Profile-main, .CollectionDetailPage, .CollectionsDetailPage) { min-width: 0 !important; }
+
+/* Feed presentation: native composer + a continuous white post panel. */
+html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommend"]) body { background: #f5f6f8 !important; }
+html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommend"]) :is(main, .Topstory-container) { max-width: 800px !important; margin-left: calc(var(--zi-side) + max(32px, (100% - var(--zi-side) - 800px)/2)) !important; background: transparent !important; }
+html[data-zhihu-intent="on"][data-zi-page]:is([data-zi-page="follow"], [data-zi-page="recommend"]):not([data-zi-page="native"]):not([data-zi-page="home"]) main .Topstory-container { width: 100% !important; margin: 0 !important; }
+html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommend"]) :is(.Topstory-mainColumn, .Topstory-mainColumnCard) { background: white !important; border-radius: 10px !important; box-shadow: 0 1px 4px #18263a08 !important; }
+html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommend"]) :is(.TopstoryItem, .Topstory-mainColumnCard > .List > .List-item) { margin: 0 24px !important; padding: 24px 0 !important; border: 0 !important; border-bottom: 1px solid #f0f1f3 !important; box-shadow: none !important; background: white !important; }
+html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommend"]) .TopstoryItem :is(.ContentItem-title, h2) { font-size: 18px; line-height: 1.55; margin-bottom: 10px; }
+html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommend"]) .TopstoryItem .RichContent-inner { font-size: 15px; line-height: 1.8; }
+html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommend"]) :is(.Topstory-creator, .TopstoryCreator, .Topstory-mainColumn .Creator) { border-radius: 10px !important; background: white !important; margin-bottom: 10px !important; }
+@media (max-width:760px) {
+  html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommend"]) :is(main, .Topstory-container) { width: calc(100% - 24px) !important; margin: 12px 12px 64px !important; }
+  html[data-zhihu-intent="on"][data-zi-page]:is([data-zi-page="follow"], [data-zi-page="recommend"]):not([data-zi-page="native"]):not([data-zi-page="home"]) main .Topstory-container { width: 100% !important; margin: 0 !important; }
+  html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommend"]) .TopstoryItem { margin: 0 18px !important; padding: 20px 0 !important; }
+}

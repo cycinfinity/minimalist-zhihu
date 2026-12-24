@@ -1,0 +1,12 @@
+{
+  "name": "zhihu-intent",
+  "version": "0.2.2",
+  "private": true,
+  "description": "知乎主动阅读扩展与离线集成验收",
+  "scripts": {
+    "test": "node --test tests/routing.test.cjs && node tests/browser.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

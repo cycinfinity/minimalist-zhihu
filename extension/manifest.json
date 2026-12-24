@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "知乎·主动阅读",
+  "version": "0.2.2",
+  "description": "极简知乎首页、可收起侧栏与单列阅读；按需进入收藏、关注和推荐。设置仅保存在本机。",
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "知乎·主动阅读",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.zhihu.com/*",
+        "https://zhuanlan.zhihu.com/*"
+      ],
+      "js": [
+        "routing.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
