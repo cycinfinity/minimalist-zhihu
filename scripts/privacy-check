@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Check staged content or pushed history for common accidental disclosures."""
+import re
+import subprocess
+import sys
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args])
+
+
+# Construct path fragments so this checker does not flag its own source.
+patterns = {
+    '本机用户目录': re.compile(rb'/(?:' + b'Users' + rb'|' + b'home' + rb')/[^/\s`"\']+', re.I),
+    '私钥': re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'),
+    'GitHub token': re.compile(rb'gh[pousr]_[A-Za-z0-9_]{20,}'),
+    'GitHub fine-grained token': re.compile(rb'github_pat_[A-Za-z0-9_]{20,}'),
+    'AWS access key': re.compile(rb'AKIA[0-9A-Z]{16}'),
+}
+email_pattern = re.compile(rb'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+allowed_email = re.compile(rb'(?:[A-Za-z0-9_.+\-]+@users\.noreply\.github\.com|noreply@github\.com)', re.I)
+issues = []
+
+
+def check(data, label):
+    for name, pattern in patterns.items():
+        if pattern.search(data):
+            issues.append(f'{label}: {name}')
+    if any(not allowed_email.fullmatch(m.group()) for m in email_pattern.finditer(data)):
+        issues.append(f'{label}: 邮箱地址')
+
+
+def check_identity():
+    for kind in ('author', 'committer'):
+        identity = git('var', f'GIT_{kind.upper()}_IDENT')
+        check(identity, f'当前 {kind}')
+
+
+def staged():
+    check_identity()
+    entries = git('diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z').split(b'\0')
+    for path in filter(None, entries):
+        path = path.decode('utf-8', 'surrogateescape')
+        check(git('show', ':' + path), path)
+
+
+def history(revs):
+    if not revs:
+        return
+    objects = git('rev-list', '--objects', *revs).splitlines()
+    for line in objects:
+        oid, _, path = line.partition(b' ')
+        kind = git('cat-file', '-t', oid.decode()).strip()
+        if kind in (b'blob', b'commit', b'tag'):
+            check(git('cat-file', kind.decode(), oid.decode()),
+                  (path.decode('utf-8', 'replace') if path else oid[:12].decode()))
+
+
+try:
+    if sys.argv[1:] == ['--staged']:
+        staged()
+    elif len(sys.argv) >= 3 and sys.argv[1] == '--history':
+        history(sys.argv[2:])
+    else:
+        sys.exit('用法：scripts/privacy-check --staged | --history COMMIT...')
+except (subprocess.CalledProcessError, OSError) as exc:
+    sys.exit(f'隐私检查无法完成：{exc}')
+if issues:
+    print('隐私检查未通过（不显示匹配内容）：', *issues, sep='\n', file=sys.stderr)
+    sys.exit(1)
+print('隐私检查通过（仅覆盖常见模式，不能代替人工检查）。')

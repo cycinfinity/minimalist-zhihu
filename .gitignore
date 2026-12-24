@@ -1,3 +1,7 @@
 node_modules/
 work/
 .DS_Store
+
+# 本地私有资料与历史备份不进入公开仓库
+.private/
+*.bundle

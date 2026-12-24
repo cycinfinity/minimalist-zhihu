@@ -53,6 +53,12 @@ elif git_root=$(git -C "$root" rev-parse --show-toplevel 2>/dev/null); then
     branch=$(git -C "$root" symbolic-ref --quiet --short HEAD 2>/dev/null) || branch='detached HEAD'
     head=$(git -C "$root" rev-parse --verify HEAD 2>/dev/null) || head='尚无提交'
     printf '分支：%s\nHEAD：%s\n' "$branch" "$head"
+    hooks_path=$(git -C "$root" config --local --get core.hooksPath 2>/dev/null) || hooks_path='未设置'
+    if [ "$hooks_path" = 'scripts/hooks' ]; then
+        printf '隐私钩子：已配置 scripts/hooks（仍需人工审查）\n'
+    else
+        warn '本地隐私钩子未配置；可运行 git config --local core.hooksPath scripts/hooks。'
+    fi
     if status=$(git -C "$root" -c core.fsmonitor=false -c core.quotePath=false status --short --untracked-files=normal); then
         if [ -n "$status" ]; then
             printf '已有改动（接手前辨认归属，不自动提交或清理）：\n%s\n' "$status"

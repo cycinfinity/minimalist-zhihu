@@ -68,3 +68,13 @@ npm test
 默认 Chrome 路径为 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`，可用 `CHROME_PATH` 指定其他路径；`PLAYWRIGHT_MODULE` 可指定已有的 `playwright-core`，`SCREENSHOT_DIR` 可指定受控样例截图目录。
 
 测试使用临时 Chrome 配置和受控样例，不使用日常浏览器配置或真实登录态。测试范围、已知边界与登录后的手动验收步骤见 [ACCEPTANCE.md](ACCEPTANCE.md)；版本变更见 [CHANGELOG.md](CHANGELOG.md)。
+
+协作开发前运行 `./scripts/doctor` 核对工作区。在自己的克隆中，可执行以下命令启用仓库提供的隐私检查，并使用 GitHub 提供的 noreply 邮箱提交：
+
+```sh
+git config --local core.hooksPath scripts/hooks
+# 在 GitHub 邮箱设置中确认自己的 noreply 地址后填写：
+git config --local user.email YOUR_NOREPLY_EMAIL
+```
+
+检查会在提交和推送前拦截常见的本机用户路径、私人邮箱与凭据格式，只报告问题，不修改或删除文件。它需要 Python 3；新克隆需自行启用。项目交接及记忆仍保留在仓库中，私人资料可放在已忽略的 `.private/` 中；提交前仍需人工检查。
