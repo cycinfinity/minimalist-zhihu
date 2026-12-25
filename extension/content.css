@@ -2,6 +2,7 @@
 html[data-zhihu-intent="on"] { --zi-side: 0px; --zi-top: 64px; color-scheme: light; }
 html[data-zhihu-intent="on"][data-zi-sidebar] { --zi-side: 240px; }
 html[data-zhihu-intent="on"] body { background: #fff !important; color: #171717; padding-top: var(--zi-top) !important; padding-bottom: 0 !important; }
+html[data-zhihu-intent="on"] div[data-smart-sticky-anchor] { display: none !important; }
 html[data-zhihu-intent="on"] :is([data-zi-hide], .AppHeader-Tabs, .TopstoryTabs, .TopstoryPageHeader-tabs, .SearchBar-hotSearch, .SearchBar-hotList, .SearchHotList, .SearchPage-hotSearch, .TopstoryItem--advertCard, .TopstoryItem:has(.AdvertCard), .TopstoryItem:has([data-za-detail-view-path-module="AdItem"]), .Recommendations-Main, .Post-Related, .Post-RelatedContent) { display: none !important; }
 html[data-zhihu-intent="on"][data-zi-page="home"] :is([data-zi-home-content], .SearchBar-menu) { display: none !important; }
 /* Keep native React controls in their original tree, including portal behavior. */

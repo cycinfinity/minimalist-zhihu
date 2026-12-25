@@ -78,6 +78,33 @@ async function check(name,fn){await fn();results.push(name);console.log('PASS',n
   await setEnabled(true);await active();assert.equal(await page.locator('#reported-sidebar').isVisible(),false);
   assert.equal(await page.locator('#organic').isVisible(),true);
  });
+ await check('all smart sticky anchor divs stay hidden across routes and mutations; pause restores native nodes',async()=>{
+  for(const url of ['/follow','/settings','https://zhuanlan.zhihu.com/p/123']){
+   await go(url);
+   await page.evaluate(()=>{
+    const host=document.createElement('section');host.id='sticky-fixture';
+    host.innerHTML='<div id="sticky-empty" data-smart-sticky-anchor>Empty anchor</div><div id="sticky-valued" data-smart-sticky-anchor="false">Valued anchor</div><span id="sticky-span" data-smart-sticky-anchor>Not a div</span><div id="sticky-plain">Plain div</div>';
+    document.body.append(host);
+   });
+   for(const id of ['sticky-empty','sticky-valued']){
+    assert.equal(await page.locator('#'+id).evaluate(n=>getComputedStyle(n).display),'none');
+    assert.equal(await page.locator('#'+id).count(),1);
+   }
+   assert.equal(await page.locator('#sticky-span').isVisible(),true);
+   assert.equal(await page.locator('#sticky-plain').isVisible(),true);
+   await page.locator('#sticky-plain').evaluate(n=>n.setAttribute('data-smart-sticky-anchor','dynamic'));
+   assert.equal(await page.locator('#sticky-plain').isVisible(),false);
+   await page.locator('#sticky-plain').evaluate(n=>n.removeAttribute('data-smart-sticky-anchor'));
+   assert.equal(await page.locator('#sticky-plain').isVisible(),true);
+   await setEnabled(false);await page.locator('#zhihu-intent-ui').waitFor({state:'detached'});
+   assert.equal(await page.locator('#sticky-empty').isVisible(),true);
+   assert.equal(await page.locator('#sticky-valued').isVisible(),true);
+   await setEnabled(true);await active();
+   assert.equal(await page.locator('#sticky-empty').isVisible(),false);
+   assert.equal(await page.locator('#sticky-valued').isVisible(),false);
+  }
+  await go('/follow');
+ });
  await check('native account delegation remains functional without reparenting',async()=>{
   assert.equal(await page.locator('.AppHeader-profile').evaluate(n=>n.parentElement.className),'AppHeader-userInfo');
   await page.getByRole('button',{name:'知乎账号',exact:true}).click();await page.locator('#account-menu').waitFor();await page.locator('#account-menu').evaluate(n=>n.remove());
