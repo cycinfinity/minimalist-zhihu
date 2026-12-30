@@ -2,6 +2,12 @@
   "manifest_version": 3,
   "name": "知乎·主动阅读",
   "version": "0.2.2",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "description": "极简知乎首页、可收起侧栏与单列阅读；按需进入收藏、关注和推荐。设置仅保存在本机。",
   "permissions": [
     "storage"
