@@ -73,4 +73,6 @@ npm test
 - 浏览器覆盖菜单、模态焦点与 Esc、关闭保留、SPA 导航／暂停清除、损坏／过大图片、上传／粘贴／预览／移除、390px 无溢出、502/429 保留内容、发送期间防重复和成功后清空。
 - 本地证据：`work/feedback-verification/integration.log`、`feedback-desktop.png`、`feedback-narrow.png`；目录被忽略，不进入公开仓库。
 - 后端位于网站独立 `feature/extension-feedback` 工作树，报告在该树 `version-reports/2027-01-01-extension-feedback/README.md`。
-- 待验收：网站部署、生产 Nginx 规则、现有 SMTP 实际投递及 Gmail 收件、真实知乎登录态交互。商店未上传，日常浏览器配置未加载／修改。
+- 2027-01-01：网站接收端已部署（代码 `cd2a483`），隐私页及 Nginx 精确路径上限已生效。真实扩展从临时 Chrome 提交一封纯文字与一封带 317103 字节截图反馈，生产 HTTPS 接口均 200；SMTP 接受后才返回成功。
+- 生产验收只对知乎页面使用受控样例，反馈请求直连正式接口；没有使用本机转发或假发信。网站服务／数据库正常，站点与隐私页桌面和窄屏浏览器检查通过。证据在 `work/feedback-verification/production/`。
+- 待验收：Gmail 实际收件与附件打开、真实知乎登录态交互。商店未上传，日常浏览器配置未加载／修改。
