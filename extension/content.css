@@ -68,7 +68,7 @@ html[data-zi-sidebar] #zi-sidebar { visibility: visible; transform: none; }
 #zhihu-intent-ui .zi-status { position: fixed; z-index: 220; right: 24px; bottom: 24px; max-width: min(420px, calc(100vw - 48px)); background: #fff; box-shadow: 0 2px 18px #0001; border: 1px solid #eee; border-radius: 8px; padding: 12px 16px; }
 #zhihu-intent-ui .zi-status:empty { display: none; }
 #zhihu-intent-ui .zi-more-note { display: none; position: fixed; right: 28px; top: 66px; max-width: 250px; background: white; border: 1px solid #eee; border-radius: 8px; padding: 14px; z-index: 211; font-size: 13px; color: #666; }
-html[data-zi-more][data-zi-no-extras] #zhihu-intent-ui .zi-more-note { display: block; }
+html[data-zi-more][data-zi-no-extras] #zhihu-intent-ui .zi-more-note { display: block; top: 112px; }
 @media (max-width:760px) {
   html[data-zhihu-intent="on"][data-zi-sidebar] { --zi-side: 0px; }
   #zhihu-intent-ui .zi-header { padding: 0 12px; gap: 12px; }
@@ -111,3 +111,30 @@ html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommen
   html[data-zhihu-intent="on"][data-zi-page]:is([data-zi-page="follow"], [data-zi-page="recommend"]):not([data-zi-page="native"]):not([data-zi-page="home"]) main .Topstory-container { width: 100% !important; margin: 0 !important; }
   html[data-zhihu-intent="on"]:is([data-zi-page="follow"], [data-zi-page="recommend"]) .TopstoryItem { margin: 0 18px !important; padding: 20px 0 !important; }
 }
+
+/* Feedback stays in the native dialog top layer, above site and shell controls. */
+#zi-feedback-open { display: none; position: fixed; top: var(--zi-feedback-top, 66px); right: 28px; z-index: 211; width: 180px; min-height: 42px; padding: 10px 16px; align-items: center; gap: 8px; text-align: left; border: 1px solid #e5e7eb !important; border-radius: 8px; background: #fafbfc !important; }
+html[data-zi-more] #zi-feedback-open { display: flex; }
+#zi-feedback { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: clamp(16px, 4vw, 32px); overflow: auto; border: 1px solid #e0e5eb; border-radius: 16px; background: #fafbfc; color: #202833; box-shadow: 0 2px 4px #15253708, 0 8px 16px #1525370d, 0 20px 40px #15253714; font: inherit; }
+#zi-feedback::backdrop { background: #15253766; }
+#zi-feedback .zi-feedback-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+#zi-feedback h2 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.5; }
+#zi-feedback .zi-feedback-heading button { width: 40px; height: 40px; font-size: 28px; border-radius: 8px; }
+#zi-feedback .zi-feedback-intro { margin: 0 0 24px; color: #202833b8; }
+#zi-feedback .zi-feedback-field { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; font-weight: 500; }
+#zi-feedback :is(input, textarea) { font: inherit; line-height: 1.6; width: 100%; min-width: 0; color: inherit; }
+#zi-feedback :is(input[type="text"], textarea) { border: 1px solid #c8cfd8; border-radius: 8px; padding: 8px 12px; background: #fefefd; }
+#zi-feedback textarea { resize: vertical; min-height: 88px; }
+#zi-feedback input[type="file"] { font-size: 13px; }
+#zi-feedback .zi-feedback-hint { font-size: 13px; font-weight: 400; line-height: 1.6; color: #202833b8; overflow-wrap: anywhere; }
+#zi-feedback .zi-feedback-preview:not([hidden]) { display: flex; align-items: center; gap: 16px; }
+#zi-feedback .zi-feedback-preview img { max-width: 160px; max-height: 112px; object-fit: contain; border: 1px solid #e0e5eb; border-radius: 8px; }
+#zi-feedback .zi-feedback-preview button { text-decoration: underline; }
+#zi-feedback .zi-feedback-result { font-size: 14px; overflow-wrap: anywhere; color: #234f75; }
+#zi-feedback .zi-feedback-result:empty { display: none; }
+#zi-feedback .zi-feedback-send { display: block; width: 100%; min-height: 44px; margin-top: 16px; padding: 8px 16px; border-radius: 8px; background: #1769b3; color: #f9fbfd; font-weight: 600; }
+#zi-feedback button { transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); }
+#zi-feedback button:active:not(:disabled) { transform: scale(0.97); }
+#zi-feedback :disabled { cursor: default; opacity: 0.6; }
+@media (max-width:760px) { #zi-feedback-open { right: 16px; } }
+@media (prefers-reduced-motion:reduce) { #zi-feedback button { transition: none; } }

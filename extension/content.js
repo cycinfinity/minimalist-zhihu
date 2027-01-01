@@ -5,6 +5,7 @@
   let enabled = false, ready = false, pending, ui, status, observer, scheduled = false;
   let lastURL = '', lastState = '', type = 'native', generation = 0, collectionsBusy = false;
   let menuOpen = false, moreOpen = false;
+  let feedback;
   const anchors = new Map();
   const marks = new Map();
   const ROOT = 'data-zhihu-intent';
@@ -14,7 +15,8 @@
     collections: 'M5 4h14v17l-7-4-7 4z',
     follow: 'M4 6h16M4 12h10M4 18h10m3-3 4 3-4 3',
     recommend: 'm12 3 3 6 6 3-6 3-3 6-3-6-6-3 6-3z',
-    more: 'M5 12h.01M12 12h.01M19 12h.01'
+    more: 'M5 12h.01M12 12h.01M19 12h.01',
+    feedback: 'M21 11a8 8 0 0 1-8 8H8l-5 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM7 8h10M7 12h7'
   };
   function el(tag, attrs = {}, text) {
     const n = document.createElement(tag);
@@ -64,6 +66,7 @@
   function mount() {
     if (!enabled || !document.body) return;
     if (ui?.isConnected) return;
+    feedback?.reset();
     ui = el('div', {id:'zhihu-intent-ui'});
     const header = el('header', {class:'zi-header'});
     const menu = el('button', {id:'zi-menu', type:'button', 'aria-label':'切换侧栏', 'aria-controls':'zi-sidebar', 'aria-expanded':'false'});
@@ -85,7 +88,12 @@
     home.append(el('a', {href:`${R.HOME}/`, class:'zi-home-logo', 'aria-label':'知乎首页'}, '知乎'), searchForm('zi-search zi-home-search'));
     status = el('div', {class:'zi-status', role:'status', 'aria-live':'polite'});
     ui.append(header, backdrop, side, home, status, el('p', {class:'zi-more-note'}, '此页面未识别到消息或创作入口，请通过知乎原有账号菜单访问。'));
+    const feedbackButton = el('button', {id:'zi-feedback-open', type:'button'}, '反馈');
+    feedbackButton.prepend(icon('feedback'));
+    feedbackButton.addEventListener('click', () => { setMore(false); setMenu(false); feedback.open(); });
+    ui.append(feedbackButton);
     document.body.append(ui);
+    feedback = ZhihuIntentFeedback.mount(ui, more);
     setMenu(menuOpen); setMore(moreOpen);
   }
   function message(text) { if (status) status.textContent = text; }
@@ -144,6 +152,7 @@
     HTML.toggleAttribute('data-zi-header-fallback', fallback);
     HTML.toggleAttribute('data-zi-has-native-header', hasHeader);
     HTML.toggleAttribute('data-zi-no-extras', extraCount === 0);
+    ui?.style.setProperty('--zi-feedback-top', `${66 + extraCount * 46}px`);
     for (const [n] of marks) if (!n.isConnected) marks.delete(n);
     for (const a of anchors.keys()) if (!a.isConnected) anchors.delete(a);
   }
@@ -162,6 +171,7 @@
     HTML.setAttribute(ROOT, 'on'); HTML.setAttribute('data-zi-page', type);
     mount();
     if (changed) {
+      feedback?.reset();
       setMenu(false); setMore(false); message('');
       for (const input of ui?.querySelectorAll('input[type="search"]') || []) input.value = type === 'search' ? new URL(location.href).searchParams.get('q') || '' : '';
     }
@@ -183,6 +193,7 @@
       });
       observer.observe(document, {childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
     } else {
+      feedback?.reset(); feedback = undefined;
       observer?.disconnect();
       clearMarks();
       for (const [a,original] of anchors) if (a.isConnected) a.setAttribute('href', original);
@@ -222,9 +233,11 @@
     }
   });
   document.addEventListener('click', e => {
-    if (enabled && moreOpen && !e.target.closest('#zi-more, [data-zi-extra], [role="dialog"], .Popover-content, .Modal-wrapper')) setMore(false);
+    if (enabled && moreOpen && !e.target.closest('#zi-more, #zi-feedback-open, [data-zi-extra], [role="dialog"], .Popover-content, .Modal-wrapper')) setMore(false);
   });
   for (const e of ['popstate','pageshow']) window.addEventListener(e,schedule);
+  // Clear before a page enters the back/forward cache, not just on SPA routes.
+  window.addEventListener('pagehide', () => feedback?.reset());
   document.addEventListener('DOMContentLoaded',schedule,{once:true});
   setInterval(() => { if (enabled && (location.href !== lastURL || String(history.state?.[R.STATE]) !== lastState)) schedule(); },250);
   chrome.storage.onChanged.addListener((changes,area) => {

@@ -13,9 +13,20 @@ async function check(name,fn){await fn();results.push(name);console.log('PASS',n
  const {id}=await cdp.send('Extensions.loadUnpacked',{path:path.resolve(__dirname,'../extension')});
  const worker=context.serviceWorkers().find(w=>w.url().startsWith('chrome-extension://'+id))||await context.waitForEvent('serviceworker',{timeout:15000});
  let meStatus=200,meBody={url_token:'test-user'},meCalls=0,delayedMe;
- const requests=[];
+ const requests=[],feedbackCalls=[];
+ let feedbackStatus=200,feedbackDelay;
+ const feedbackURL='https://cycweb-bootcamp.cc/forum/api/extension-feedback';
  await context.route('https://**/*',async route=>{
   const u=new URL(route.request().url());requests.push(u.href);
+  if(u.href===feedbackURL){
+   const data=route.request().postDataJSON();feedbackCalls.push(data);
+   if(feedbackDelay)await feedbackDelay;
+   if(feedbackStatus===200&&process.env.FEEDBACK_TEST_BASE){
+    const response=await fetch(process.env.FEEDBACK_TEST_BASE+'/forum/api/extension-feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});
+   }else await route.fulfill({status:feedbackStatus,contentType:'application/json',body:JSON.stringify(feedbackStatus===200?{feedback_id:'a'.repeat(32)}:{error:{code:'test_error'}})});
+   return;
+  }
   if(!['www.zhihu.com','zhuanlan.zhihu.com'].includes(u.hostname)) throw Error('Unexpected request '+u.href);
   if(u.pathname==='/api/v4/me'){meCalls++;if(delayedMe)await delayedMe;await route.fulfill({status:meStatus,contentType:'application/json',body:JSON.stringify(meBody)})}
   else await route.fulfill({contentType:'text/html',body:fixture(u.href)});
@@ -116,6 +127,91 @@ async function check(name,fn){await fn();results.push(name);console.log('PASS',n
   await page.locator('.AppHeader-notifications').click();assert.equal(await page.locator('body').getAttribute('data-message-clicked'),'yes');
   await page.keyboard.press('Escape');assert.equal(await page.locator('.AppHeader-notifications').isVisible(),false);
  });
+ const openFeedback=async()=>{await page.locator('#zi-more').click();await page.locator('#zi-feedback-open').click();await page.locator('#zi-feedback[open]').waitFor()};
+ const feedbackNotice=()=>page.locator('.zi-feedback-result');
+ const pixel={name:'screenshot.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAIAAACDRijCAAAAI0lEQVR4nGNcffY9AzUAE1VMYRg1iBgwGtiEwWgYEQaDL4wAPxMChzQjA1UAAAAASUVORK5CYII=','base64')};
+ await check('feedback is explicit, modal, keyboard accessible and preserves draft on close',async()=>{
+  assert.equal(feedbackCalls.length,0);await openFeedback();
+  assert.equal(await page.locator('#zi-feedback-title').evaluate(n=>n===document.activeElement),true);
+  assert.equal(await page.locator('#zi-more').getAttribute('aria-expanded'),'false');
+  await page.locator('#zi-feedback-title').fill('受控反馈标题');
+  await page.locator('.zi-feedback-send').click();assert.match(await feedbackNotice().textContent(),/至少填写/);assert.equal(feedbackCalls.length,0);
+  await page.locator('#zi-feedback-dislike').fill('正文太窄');
+  await page.locator('.zi-feedback-send').focus();await page.keyboard.press('Tab');
+  assert.equal(await page.getByRole('button',{name:'关闭反馈',exact:true}).evaluate(n=>n===document.activeElement),true);
+  await page.keyboard.press('Escape');await page.locator('#zi-feedback[open]').waitFor({state:'hidden'});
+  assert.equal(await page.locator('#zi-more').evaluate(n=>n===document.activeElement),true);
+  await openFeedback();assert.equal(await page.locator('#zi-feedback-title').inputValue(),'受控反馈标题');
+ });
+ await check('feedback rejects corrupt or large images and supports upload, preview and removal',async()=>{
+  const input=page.locator('#zi-feedback-file');
+  await input.setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('not an image')});
+  await feedbackNotice().filter({hasText:'损坏'}).waitFor();assert.equal(await page.locator('.zi-feedback-preview').isVisible(),false);
+  await input.setInputFiles({name:'large.png',mimeType:'image/png',buffer:Buffer.alloc(3*1024*1024+1)});
+  await feedbackNotice().filter({hasText:'不能超过'}).waitFor();
+  await input.setInputFiles(pixel);await page.locator('.zi-feedback-preview img').waitFor();
+  assert.equal(feedbackCalls.length,0);
+  await page.getByRole('button',{name:'移除截图',exact:true}).click();assert.equal(await page.locator('.zi-feedback-preview').isVisible(),false);
+  await page.locator('#zi-feedback').evaluate((dialog,data)=>{
+   const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));const transfer=new DataTransfer();
+   transfer.items.add(new File([bytes],'pasted.png',{type:'image/png'}));
+   dialog.dispatchEvent(new ClipboardEvent('paste',{clipboardData:transfer,bubbles:true,cancelable:true}));
+  },pixel.buffer.toString('base64'));
+  await page.locator('.zi-feedback-preview img').waitFor();assert.equal(feedbackCalls.length,0);
+ });
+ await check('feedback fits narrow screens and keeps failed draft and screenshot for retry',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  const box=await page.locator('#zi-feedback').boundingBox();assert(box.x>=0&&box.x+box.width<=390);
+  assert(await page.locator('#zi-feedback').evaluate(n=>n.scrollWidth<=n.clientWidth));
+  if(process.env.SCREENSHOT_DIR){await fs.mkdir(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,'feedback-narrow.png')})}
+  feedbackStatus=502;await page.locator('.zi-feedback-send').click();
+  await feedbackNotice().filter({hasText:'重试'}).waitFor();
+  assert.equal(await page.locator('#zi-feedback-title').inputValue(),'受控反馈标题');assert.equal(await page.locator('.zi-feedback-preview').isVisible(),true);
+  feedbackStatus=429;await page.locator('.zi-feedback-send').click();await feedbackNotice().filter({hasText:'频繁'}).waitFor();
+  assert.equal(await page.locator('#zi-feedback-dislike').inputValue(),'正文太窄');
+  await page.setViewportSize({width:1440,height:1000});
+  if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,'feedback-desktop.png')});
+ });
+ await check('feedback sends once, uses worker-owned version and clears only after confirmation',async()=>{
+  feedbackStatus=200;let release;feedbackDelay=new Promise(resolve=>release=resolve);
+  const before=feedbackCalls.length;await page.locator('.zi-feedback-send').click();
+  await page.waitForFunction(()=>document.querySelector('.zi-feedback-send').disabled);
+  assert.equal(await page.locator('#zi-feedback-title').isDisabled(),true);
+  await page.locator('#zi-feedback form').dispatchEvent('submit');
+  await page.waitForTimeout(150);assert.equal(feedbackCalls.length,before+1);
+  release();feedbackDelay=null;await feedbackNotice().filter({hasText:'反馈已发送'}).waitFor();
+  const sent=feedbackCalls.at(-1);assert.deepEqual(Object.keys(sent).sort(),['dislike','screenshot','title','version','wanted']);
+  assert.equal(sent.version,'0.2.3');assert.equal(sent.screenshot.type,'image/png');
+  assert.equal(await page.locator('#zi-feedback-title').inputValue(),'');assert.equal(await page.locator('.zi-feedback-preview').isVisible(),false);
+  if(process.env.FEEDBACK_TEST_BASE){
+   const response=await fetch(process.env.FEEDBACK_TEST_BASE+'/__test/outbox');const messages=await response.json();
+   assert(messages.some(item=>item.subject.includes('受控反馈标题')&&item.attachments===1));
+  }
+  await page.getByRole('button',{name:'关闭反馈',exact:true}).click();
+ });
+ await check('column feedback accepts a text-only suggestion without account or URL data',async()=>{
+  await go('https://zhuanlan.zhihu.com/p/123');await openFeedback();
+  await page.locator('#zi-feedback-title').fill('纯文字建议');await page.locator('#zi-feedback-wanted').fill('希望允许更宽正文');
+  await page.locator('.zi-feedback-send').click();await feedbackNotice().filter({hasText:'反馈已发送'}).waitFor();
+  const sent=feedbackCalls.at(-1);assert.equal(sent.screenshot,null);assert.equal(sent.dislike,'');assert.equal(sent.wanted,'希望允许更宽正文');
+  if(process.env.FEEDBACK_TEST_BASE){const messages=await (await fetch(process.env.FEEDBACK_TEST_BASE+'/__test/outbox')).json();assert(messages.some(item=>item.subject.includes('纯文字建议')&&item.attachments===0))}
+  await page.getByRole('button',{name:'关闭反馈',exact:true}).click();await go('/follow');
+ });
+ await check('feedback clears on SPA navigation and pause; remains available without native extras',async()=>{
+  await openFeedback();await page.locator('#zi-feedback-title').fill('临时草稿');
+  await page.evaluate(()=>history.pushState({},'','/settings'));await page.locator('#zi-feedback[open]').waitFor({state:'hidden'});
+  await openFeedback();assert.equal(await page.locator('#zi-feedback-title').inputValue(),'');
+  await page.locator('#zi-feedback-title').fill('离开清除');
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+  await page.locator('#zi-feedback[open]').waitFor({state:'hidden'});
+  await openFeedback();assert.equal(await page.locator('#zi-feedback-title').inputValue(),'');
+  await page.locator('#zi-feedback-title').fill('暂停清除');await setEnabled(false);await page.locator('#zhihu-intent-ui').waitFor({state:'detached'});
+  await setEnabled(true);await active();await openFeedback();assert.equal(await page.locator('#zi-feedback-title').inputValue(),'');
+  await page.getByRole('button',{name:'关闭反馈',exact:true}).click();
+  await page.evaluate(()=>document.querySelectorAll('.AppHeader-notifications,.AppHeader-messages,.AppHeader-creator,.SearchBar-askButton').forEach(n=>n.remove()));
+  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-zi-no-extras'));
+  await openFeedback();await page.keyboard.press('Escape');await go('/follow');
+ });
  await check('explicit recommendations survive refresh, read and history back',async()=>{
   await side('recommend');await page.waitForURL('**/?zhihu_intent=recommend');await active();assert.equal(await type(),'recommend');
   await page.reload();await active();assert.equal(await page.locator('#organic').isVisible(),true);
@@ -214,7 +310,7 @@ async function check(name,fn){await fn();results.push(name);console.log('PASS',n
   assert.equal(await page.locator('[data-zi-account],[data-zi-extra],[data-zi-native-header]').count(),0);
   await setEnabled(true);await active();
  });
- await check('no page errors or extension requests outside the two approved domains',async()=>{assert.deepEqual(errors,[]);assert(requests.every(x=>['www.zhihu.com','zhuanlan.zhihu.com'].includes(new URL(x).hostname)))});
+ await check('no page errors or requests outside Zhihu and the fixed feedback endpoint',async()=>{assert.deepEqual(errors,[]);assert(requests.every(x=>x===feedbackURL||['www.zhihu.com','zhuanlan.zhihu.com'].includes(new URL(x).hostname)))});
  if(process.env.SCREENSHOT_DIR){
   const dir=process.env.SCREENSHOT_DIR;await fs.mkdir(dir,{recursive:true});
   for(const [name,url,open] of [['首页-收起','/',false],['首页-展开','/',true],['关注列表','/follow',true],['阅读页','/question/123/answer/456',false]]){
