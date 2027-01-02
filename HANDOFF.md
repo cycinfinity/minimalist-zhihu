@@ -8,9 +8,9 @@
 - 本轮用户确认主动上传反馈，取代旧 D-001 中“无第三方上传／无额外主机权限”部分；其他存储、账号和 Cookie 边界保持。当前源码／README／隐私政策优先，未自动改写记忆。
 - 站主随后授权网站提交／推送／合并／部署和真实邮件验收。网站代码 `cd2a483` 已快进合入远程 main 并部署 LA，原 SMTP 配置保留，仅增加收件配置；Nginx 反馈路径上限 5 MiB 与隐私政策已更新。发布通过独立 release/extension-feedback 工作树，网站主工作树既有改动保留。
 - 本地 21 路由＋4 后台＋35 浏览器检查、网站 128 项后端测试通过。真实 Chrome 159.0.8154.113 临时配置提交纯文字和 317103 字节截图反馈各一封，正式接口均返回 200，SMTP 接受后才确认成功。仅知乎页面受控，反馈请求真实；临时浏览器和隔离服务均结束。
-- 生产站点／隐私页桌面与 390px 浏览器只读检查通过；四服务 active，数据库 integrity ok，主要数据数量未变。Gmail 最终收件／附件打开待站主确认，真实知乎登录态仍未实测。商店未发布，日常浏览器配置未改动。
-- 安装包：`work/zhihu-intent-0.2.3.zip`（13 文件，与受测源码一致）；本地报告和部署证据：`work/feedback-verification/REPORT.md`、`production/results.json`、`production/deployed.json` 及截图。收件邮箱仅保存在被忽略的 0600 本地配置和服务器环境中。
-- 网站主报告在其发布工作树 `version-reports/2027-01-01-extension-feedback/README.md`。生产备份目录及真实邮件编号记录在网站私有报告与本地交付报告中，未放入公开仓库。下一步仅需人工确认 Gmail 收件和真实知乎体验。
+- 生产站点／隐私页桌面与 390px 浏览器只读检查通过；四服务 active，数据库 integrity ok，主要数据数量未变。用户已确认本次反馈客户端与 Gmail 端验收成功；不将该确认扩展为整站逐项登录态验收通过。商店未发布，日常浏览器配置未改动。
+- 安装包：`work/zhihu-intent-0.2.3-verified.zip`（重新打包的已验收版，13 文件，与受测源码一致；版本仍为 0.2.3）；本地报告和部署证据：`work/feedback-verification/REPORT.md`、`production/results.json`、`production/deployed.json` 及截图。收件邮箱仅保存在被忽略的 0600 本地配置和服务器环境中。
+- 网站主报告在其发布工作树 `version-reports/2027-01-01-extension-feedback/README.md`。生产备份目录及真实邮件编号记录在网站私有报告与本地交付报告中，未放入公开仓库。本次反馈客户端及 Gmail 验收已由用户确认成功。
 
 ## 隐私政策（0.2.2 历史记录）
 
